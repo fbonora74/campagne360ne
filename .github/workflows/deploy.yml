@@ -1,10 +1,7 @@
 name: Deploy campagne360ne to VPS OVH
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
-
 # Moindre privilège : ce workflow n'a besoin d'aucune écriture côté
 # GitHub, uniquement de lire le dépôt et les secrets. Le GITHUB_TOKEN
 # du runner est ainsi inutilisable pour modifier le dépôt.
