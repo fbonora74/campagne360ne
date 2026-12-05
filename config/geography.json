@@ -1,0 +1,16 @@
+{
+  "vintage": 2026,
+  "departments": ["74"],
+  "cog": {
+    "page": "https://www.insee.fr/fr/information/8740222",
+    "base": "https://www.insee.fr/fr/statistiques/fichier/8740222/",
+    "updatedOn": "2026-02-24",
+    "license": "Licence Ouverte 2.0"
+  },
+  "contours": {
+    "page": "https://cartes.gouv.fr/aide/fr/partenaires/ign/generalites-ign/actualites/2026-05-admin-express-cog/",
+    "wfs": "https://data.geopf.fr/wfs/ows",
+    "namespace": "ADMINEXPRESS-COG-CARTO-PE.2026",
+    "license": "Licence Ouverte 2.0"
+  }
+}
