@@ -1,0 +1,71 @@
+name: Deploy campagne360ne to VPS OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Moindre privilège : ce workflow n'a besoin d'aucune écriture côté
+# GitHub, uniquement de lire le dépôt et les secrets. Le GITHUB_TOKEN
+# du runner est ainsi inutilisable pour modifier le dépôt.
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois : les pushs successifs s'annulent
+# mutuellement plutôt que de déployer en parallèle
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      # Dossier contenant le site statique à publier. Pointer vers le
+      # dossier d'export (out/, dist/) dès que le build existe.
+      STATIC_DIR: .
+      # Sous-dossier dédié sur le VPS : ne JAMAIS viser la racine, le
+      # --delete de rsync écraserait les autres sites (portfolio...).
+      REMOTE_DIR: campagne360ne/
+    steps:
+      # actions/checkout v4.2.2 épinglé par SHA (supply-chain)
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Syntax check (JS + JSON + XML)
+        run: |
+          shopt -s nullglob globstar
+          for f in "$STATIC_DIR"/**/*.js; do node --check "$f"; done
+          for j in "$STATIC_DIR"/**/*.json; do
+            python3 -c "import json; json.load(open('$j'))"
+          done
+          # xmllint n'est pas préinstallé sur le runner : validation XML
+          # via la bibliothèque standard Python, zéro dépendance
+          for x in "$STATIC_DIR"/**/*.xml; do
+            python3 -c "import xml.etree.ElementTree as ET; ET.parse('$x')"
+          done
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          install -m 600 /dev/stdin ~/.ssh/id_ed25519 <<< "${{ secrets.SSH_PRIVATE_KEY }}"
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy via rsync
+        run: |
+          rsync -az --delete \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude '.env*' \
+            --exclude 'node_modules' \
+            --exclude '.next' \
+            --exclude 'docs' \
+            --exclude 'config' \
+            --exclude '.codex' \
+            --exclude '*.md' \
+            --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r \
+            -e "ssh -i ~/.ssh/id_ed25519" \
+            "$STATIC_DIR"/ \
+            "${SSH_USER}@${SSH_HOST}:${REMOTE_DIR}"
