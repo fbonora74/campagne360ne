@@ -1,4 +1,12 @@
 import { expect, test } from "@playwright/test";
+
+test("isole les parcours Auth du mode démonstration", async ({ page }) => {
+  const response = await page.goto("/connexion");
+  expect(response?.status()).toBe(404);
+  await page.goto("/compte");
+  await expect(page.getByRole("heading", { name: "Compte" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Se déconnecter" })).toHaveCount(0);
+});
 import tokens from "../../src/theme/tokens.json";
 
 test("parcourt les écrans fictifs depuis la navigation principale", async ({ page }) => {

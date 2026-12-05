@@ -6,5 +6,7 @@
 - Aucun secret, email réel, photo réelle ou dump dans Git. Données de test synthétiques uniquement.
 - Autorisation côté serveur et RLS deny-by-default pour chaque table exposée; tester les accès croisés et l'escalade de privilèges.
 - Ne jamais exécuter de migration distante, déployer ou publier sans accord explicite. Travailler localement.
+- Pour la persistance locale, utiliser les scripts Supabase du dépôt, contrôler les ports en boucle locale et conserver les volumes. Valider chaque évolution de schéma par les tests PostgreSQL/RLS sur la pile locale. Charger les référentiels avec la clé publique côté serveur et signaler toute panne Supabase dans le mode correspondant.
+- Pour Auth, utiliser uniquement les adresses fictives en .invalid et Mailpit local. Vérifier la session et le rôle en base avant toute action privée. Garder la clé d’administration et les jetons hors du client et des journaux, et conserver les migrations déjà appliquées.
 - Chaque étape: tests, lint, typecheck, build, documentation; signaler les échecs sans les masquer.
 - Aligner tous les écrans administratifs, sur mobile et ordinateur, sur les repères visuels du site officiel de Nouvelle Énergie dans la limite des droits d’utilisation. Centraliser palette, typographie et dimensions graphiques dans le thème et suivre docs/DESIGN_SYSTEM.md pour les titres, boutons, formulaires et composants. Intégrer le logo officiel uniquement après autorisation écrite. Rédiger des textes propres aux fonctionnalités internes et exclure les contenus éditoriaux ou politiques du site public.

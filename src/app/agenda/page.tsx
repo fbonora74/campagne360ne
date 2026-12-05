@@ -3,7 +3,14 @@ import { PreferredDate } from "@/features/configuration/preference-display";
 
 export const metadata = { title: "Agenda" };
 
-export default function AgendaPage() {
+import { applicationMode } from "@/features/persistence/mode";
+import { requireProfile } from "@/features/auth/server";
+
+export default async function AgendaPage() {
+  if (applicationMode() === "supabase") {
+    await requireProfile();
+    return <section className="surface section-panel"><h1>Agenda</h1><p>Aucun registre disponible en base pour cette rubrique.</p></section>;
+  }
   return (
     <>
       <header className="page-heading"><h1>Agenda</h1><p>Rendez-vous internes de démonstration, à l’heure de Paris.</p></header>

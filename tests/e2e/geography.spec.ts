@@ -52,7 +52,7 @@ test("consulte les relations publiques dans Configuration", async ({ page }) => 
   await page.goto("/");
   await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Configuration" }).click();
   const navigation = page.getByRole("navigation", { name: "Rubriques de configuration" });
-  await expect(navigation.getByRole("link")).toHaveCount(6);
+  await expect(navigation.getByRole("link")).toHaveCount(7);
   await navigation.getByRole("link", { name: "Types de lieux" }).click();
   await expect(page.getByText("meeting_room")).toBeVisible();
   await navigation.getByRole("link", { name: "Territoires" }).click();

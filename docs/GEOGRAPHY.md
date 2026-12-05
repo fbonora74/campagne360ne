@@ -36,8 +36,8 @@ Le fichier conserve des relations explicites entre territoires. Les rattachement
 
 Voir [les contrôles de la carte, les fournisseurs et la persistance des réglages](CARTOGRAPHY.md).
 
-## Préparation PostgreSQL et PostGIS
+## Import PostgreSQL et PostGIS
 
-La correspondance prévue est `zones` pour le référentiel, `zone_relations` pour les liens et `places` pour les lieux. Une zone pourra conserver un UUID, un type, un libellé, un millésime et un code officiel facultatif, unique au sein du type et du millésime. Un secteur sans code INSEE conserve son UUID. Chaque version de contour pourra être stockée en `geometry(MultiPolygon, 4326)` via `ST_Multi`. Les lieux utiliseront `geometry(Point, 4326)`. Les colonnes géométriques devront recevoir des index GiST.
+Après démarrage de la pile, `npm.cmd run geo:import:db` charge le fichier de consultation dans PostgreSQL. L’import conserve les codes INSEE, les contours, les sources et les licences. Il normalise les contours en `geometry(MultiPolygon, 4326)` et vérifie leur validité. Rejouer le même lot conserve les UUID et la date d’import. Le Territoire de Belfort reste une fixture de test. [Base PostgreSQL locale](DATABASE.md)
 
-La table de liens référencera deux UUID de zones et un type de relation, avec une contrainte unique sur ces trois champs. Lors de l’intégration serveur, `ST_Covers` permettra de retourner tous les candidats à partir d’un point. Un cas ambigu doit rester visible pour validation. Les données privées, les migrations et les politiques RLS seront traitées avec la couche d’autorisation prévue par la spécification.
+Les liens référencent deux UUID de zones et un type de relation avec une contrainte unique. En phase 3B, une résolution spatiale par `ST_Covers` pourra retourner tous les candidats à partir d’un point. Un cas ambigu doit rester visible pour validation. [Modèle relationnel](DATA_MODEL.md)

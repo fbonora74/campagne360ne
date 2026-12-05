@@ -4,7 +4,11 @@ import { accounts, canPreviewAdministration, demoAccount, roleLabels } from "@/f
 
 export const metadata = { title: "Administration" };
 
-export default function AdministrationPage() {
+import { applicationMode } from "@/features/persistence/mode";
+import { Accounts } from "@/features/auth/account-panels";
+
+export default async function AdministrationPage({ searchParams }: { searchParams: Promise<{ etat?: string }> }) {
+  if (applicationMode() === "supabase") return <Accounts state={(await searchParams).etat} />;
   if (!canPreviewAdministration(demoAccount.role)) notFound();
 
   return (

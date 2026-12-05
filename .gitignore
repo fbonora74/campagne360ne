@@ -10,5 +10,6 @@ test-results/
 *.log
 *.dump
 *.sql.gz
+backups/
 supabase/.temp/
 .DS_Store

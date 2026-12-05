@@ -1,5 +1,46 @@
 # Suivi du projet Campagne360NE
 
+## Phase 3B — Authentification et comptes
+
+Les migrations incrémentales `20261205000300_auth_accounts.sql` et `20261205000400_auth_revocation.sql` ont été appliquées aux volumes existants. La Haute-Savoie conserve 299 territoires. Les profils, les rattachements, les invitations et les quotas d’envoi sont en base. Les rôles et les sessions sont vérifiés dans les routes serveur et les politiques de données.
+
+Le parcours d’invitation, de confirmation du lien, d’activation et de connexion a été vérifié avec Mailpit et des adresses en `.invalid`. Les écrans de profil, d’administration et de confidentialité provisoire utilisent le thème du projet. Les tests ont confirmé le refus des écritures en dehors du périmètre, de la modification du profil d’autrui et de l’auto-promotion. Un ancien jeton perd l’accès aux données après suspension du compte. Le renouvellement, la déconnexion et le repli public de la PWA hors connexion ont été exercés.
+
+| Vérification locale | Résultat |
+| --- | --- |
+| Lint, TypeScript et compilation de production | Réussis |
+| Vitest et Playwright | 11 tests unitaires et 16 tests navigateur réussis |
+| PostgreSQL / RLS et HTTP Supabase | 3 tests de base et 2 tests HTTP réussis |
+| Parcours Auth intégré | Réussi sous Chromium à 360 px avec les trois rôles et de vrais messages Mailpit |
+| Démarrage Windows | `npm.cmd run dev:supabase -- --port 3232` répond en HTTP 200 sur l’accueil, la connexion, la confidentialité, la carte et l’état technique. Connexion et déconnexion du premier administrateur vérifiées. |
+| Intégrité du référentiel | 299 territoires maintenus, import rejoué sans effet |
+| Journaux Auth | Aucun nouvel audit PostgreSQL pendant le parcours après désactivation de la collecte. Le conteneur GoTrue utilise le pilote `none`. La capture Next.js du parcours de développement ne contient ni adresse, ni valeur de jeton, ni clé d’administration. |
+
+Le contrôle initial avait relevé des adresses synthétiques dans les journaux GoTrue. La pile a été redémarrée avec une configuration locale qui désactive ces journaux et la persistance de l’audit Auth. Les anciennes données de test déjà en base n’ont pas été purgées. Le transport SMTP et la MFA administrateur restent des prérequis d’ouverture en production. L’exécution GitHub Actions distante reste à faire.
+
+[Authentification locale](AUTHENTICATION.md) · [Matrice des autorisations](AUTHORIZATION.md) · [Gestion des utilisateurs](USER_MANAGEMENT.md)
+
+## Phase 3A — Persistance locale
+
+La CLI Supabase 3.5.0 pilote PostgreSQL 17.12, PostGIS 3.3, Auth, Storage, PostgREST, Kong, Studio, Postgres Meta et Mailpit via Docker. Les migrations locales `20261205000100` et `20261205000200` installent dix tables dans le schéma `public` avec RLS, une liste privée d’administrateurs de réglages et deux fonctions de lecture publique.
+
+L’import 2026 contient 299 territoires, dont 279 communes et 17 cantons, avec 298 contours valides et 580 relations. Un deuxième import a confirmé l’idempotence. Les modes Démonstration et Supabase utilisent la même interface. En mode Supabase, les zones publiques sont lues en base. Les exemples privés restent propres au mode Démonstration. La section État technique présente le diagnostic sans clé ni secret.
+
+| Vérification | Résultat local |
+| --- | --- |
+| Démarrage Docker et migrations | Pile démarrée, deux migrations appliquées |
+| Publication réseau | API 54321, PostgreSQL 54322, Studio 54323 et Mailpit 54324 sur `127.0.0.1` |
+| Import, PostGIS et RLS | 3 tests réussis, avec vérification REST, géométries, séparation des droits et écriture autorisée en transaction annulée |
+| Next.js en mode Supabase | 2 tests HTTP réussis, dont une panne simulée sans repli fictif |
+| Vitest et Playwright | 11 tests unitaires et 14 tests fonctionnels réussis |
+| Lint, TypeScript et compilation | Réussis |
+| Démarrage réel Windows | HTTP 200 vérifié en développement dans les deux modes. La carte et l’état technique répondent aussi sous Chromium à 360 px en mode Supabase. |
+| Sauvegarde | Archive `pg_dump` vérifiée avec `pg_restore --list`. Restauration complète à valider sur une pile distincte. |
+
+Docker Desktop publiait initialement les ports sur toutes les interfaces malgré le réglage du réseau. La pile a été arrêtée avec conservation des volumes, puis relancée avec des publications explicites sur la boucle locale. Le premier téléchargement Docker a rencontré une limite temporaire du registre et a réussi après reprise. GitHub Actions est configuré pour une pile jetable. Son exécution distante reste à vérifier.
+
+La phase 3B devra relier les autorisations aux comptes, mettre en service les parcours d’invitation et de connexion, et ouvrir les accès aux données internes par des politiques dédiées. Consulter [la procédure locale](SUPABASE.md), [les opérations sur la base](DATABASE.md) et [la préparation à l’hébergement](DEPLOYMENT.md).
+
 ## Phase 2A — Référentiel géographique et cartographie
 
 - Le modèle couvre pays, région, département, canton administratif, commune, secteur personnalisé et lieu géolocalisé. Il conserve les codes INSEE disponibles et les relations multiples. Les rattachements du COG et les recouvrements spatiaux IGN sont distingués.

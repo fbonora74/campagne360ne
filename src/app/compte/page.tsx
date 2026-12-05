@@ -3,7 +3,11 @@ import { canPreviewAdministration, demoAccount, roleLabels } from "@/features/ad
 
 export const metadata = { title: "Compte" };
 
-export default function AccountPage() {
+import { applicationMode } from "@/features/persistence/mode";
+import { MyProfile } from "@/features/auth/account-panels";
+
+export default async function AccountPage({ searchParams }: { searchParams: Promise<{ etat?: string }> }) {
+  if (applicationMode() === "supabase") return <MyProfile state={(await searchParams).etat} />;
   return (
     <>
       <header className="page-heading"><h1>Compte</h1><p>Profil fictif utilisé pour parcourir la démonstration.</p></header>

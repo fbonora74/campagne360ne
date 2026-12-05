@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { canPreviewAdministration, demoAccount } from "@/features/administration/demo-data";
 import { ConfigurationNavigation } from "@/features/configuration/navigation";
+import { applicationMode } from "@/features/persistence/mode";
 
 export const metadata = { title: "Configuration" };
 
 export default function ConfigurationLayout({ children }: { children: React.ReactNode }) {
-  if (!canPreviewAdministration(demoAccount.role)) notFound();
+  if (applicationMode() === "demo" && !canPreviewAdministration(demoAccount.role)) notFound();
 
   return (
     <>

@@ -1,6 +1,6 @@
 # Campagne360NE
 
-Application de démonstration pour la gestion administrative interne. Le tableau de bord, l’agenda, les lieux, les signalements techniques et les comptes présentent des données synthétiques en lecture seule. La carte et la configuration territoriale consultent un extrait du référentiel public Insee et IGN.
+Application de gestion administrative interne. Le mode démonstration présente des exemples synthétiques. Le mode Supabase active les comptes sur invitation, les autorisations et la lecture du référentiel public Insee et IGN en base.
 
 ## Démarrage
 
@@ -54,9 +54,23 @@ Pour essayer le service worker et le manifeste dans le navigateur, lancer `npm.c
 - `public` contient les icônes provisoires et le service worker, qui ne stocke aucune réponse.
 - `tests/unit` et `tests/e2e` couvrent les règles de démonstration et les parcours.
 
-## Préparation de Supabase
+## Supabase local
 
-Les données fictives et le référentiel public sont isolés des routes. La phase 2A fonctionne avec un extrait local. Lors de l’intégration serveur, l’accès aux données sera raccordé à Supabase local. Les paramètres réservés figurent dans `.env.example`. `SUPABASE_SERVICE_ROLE_KEY` est réservé au serveur. Docker sera nécessaire pour la pile Supabase locale. Le profil administrateur fictif illustre l’interface et ne constitue pas un contrôle d’accès.
+Avec Docker Desktop démarré, utiliser le mode Supabase pour lire le référentiel depuis PostgreSQL/PostGIS :
+
+```powershell
+npm.cmd run supabase:start
+npm.cmd run geo:import:db
+npm.cmd run dev:supabase
+```
+
+Ouvrir http://127.0.0.1:3000 puis **Configuration → État technique**. Studio répond sur http://127.0.0.1:54323 et Mailpit sur http://127.0.0.1:54324. Pour vérifier ou arrêter la pile, utiliser `npm.cmd run supabase:status` ou `npm.cmd run supabase:stop`. Les volumes sont conservés.
+
+La carte et les catalogues publics lisent la base. Pour ouvrir les écrans internes, demander un lien via **Compte** et le consulter dans Mailpit. [Créer le premier administrateur et inviter un compte](docs/USER_MANAGEMENT.md) · [Sessions et secrets](docs/AUTHENTICATION.md) · [Matrice des droits](docs/AUTHORIZATION.md)
+
+Les tests supplémentaires se lancent avec `npm.cmd run test:db` puis, après `npm.cmd run build`, `npm.cmd run test:app:db` et `npm.cmd run test:auth`.
+
+[Installation et variables Supabase](docs/SUPABASE.md) · [Migrations et sauvegarde](docs/DATABASE.md) · [Modèle relationnel](docs/DATA_MODEL.md) · [Préparation du futur hébergement](docs/DEPLOYMENT.md)
 
 Le périmètre et les décisions sont suivis dans [la spécification](docs/SPEC.md), [les règles de sécurité](docs/SECURITY.md), [le système graphique](docs/DESIGN_SYSTEM.md) et [le journal de progression](docs/PROGRESS.md).
 

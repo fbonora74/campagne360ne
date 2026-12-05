@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
+import { connection } from "next/server";
 import { Navigation } from "@/components/navigation";
 import { RegisterWorker } from "@/components/register-worker";
 import { WorkspaceLabel } from "@/features/configuration/preference-display";
 import { canPreviewAdministration, demoAccount } from "@/features/administration/demo-data";
+import { applicationMode } from "@/features/persistence/mode";
 import tokens from "@/theme/tokens.json";
 import "@fontsource-variable/montserrat";
 import "./globals.css";
@@ -21,7 +23,8 @@ const themeStyle = Object.fromEntries(
   Object.entries(tokens).map(([name, value]) => [`--${name}`, value]),
 ) as CSSProperties;
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection();
   return (
     <html lang="fr" style={themeStyle}>
       <body>
@@ -32,12 +35,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span className="brand-mark" aria-hidden="true">360</span>
               <span>Campagne360NE</span>
             </div>
-            <Navigation showConfiguration={canPreviewAdministration(demoAccount.role)} />
+            <Navigation showConfiguration={applicationMode() === "supabase" || canPreviewAdministration(demoAccount.role)} />
           </aside>
           <div className="workspace">
             <header className="workspace-header">
               <WorkspaceLabel />
-              <span className="demo-label">Démonstration</span>
+              <span className="demo-label">{applicationMode() === "demo" ? "Démonstration" : "Supabase"}</span>
             </header>
             <main id="contenu" tabIndex={-1} className="page">{children}</main>
           </div>

@@ -2,7 +2,14 @@ import { places, reports, reportStatusLabels } from "@/features/administration/d
 
 export const metadata = { title: "Signalements techniques" };
 
-export default function ReportsPage() {
+import { applicationMode } from "@/features/persistence/mode";
+import { requireProfile } from "@/features/auth/server";
+
+export default async function ReportsPage() {
+  if (applicationMode() === "supabase") {
+    await requireProfile();
+    return <section className="surface section-panel"><h1>Signalements techniques</h1><p>Aucun registre disponible en base pour cette rubrique.</p></section>;
+  }
   return (
     <>
       <header className="page-heading"><h1>Signalements techniques</h1><p>Suivi des interventions sur les lieux de démonstration.</p></header>

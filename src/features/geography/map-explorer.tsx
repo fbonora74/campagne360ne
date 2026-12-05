@@ -15,11 +15,12 @@ const LeafletMap = dynamic(() => import("./leaflet-map"), {
   loading: () => <p role="status" className="map-placeholder">Chargement de la carte…</p>,
 });
 
-export function MapExplorer({ reference, places, legend, tiles }: {
+export function MapExplorer({ reference, places, legend, tiles, demo }: {
   reference: GeographicReference;
   places: readonly GeographicPlace[];
   legend: readonly import("./model").MapSymbol[];
   tiles: MapProps["tiles"];
+  demo: boolean;
 }) {
   const preferences = usePreferences();
   const departments = reference.territories.filter(({ kind }) => kind === "department");
@@ -81,7 +82,7 @@ export function MapExplorer({ reference, places, legend, tiles }: {
         ) : <p role="status">Aucune commune trouvée.</p>)}
         <p role="status" className="map-selection">Sélection · <strong>{selected.name}</strong></p>
         <p>{territoryLabels[selected.kind]} · {selected.inseeCode ? `INSEE ${selected.inseeCode}` : "Sans code INSEE"} · COG {reference.vintage}</p>
-        <h2>Lieux fictifs</h2>
+        <h2>{demo ? "Lieux fictifs" : "Lieux internes"}</h2>
         {scopePlaces.length ? <ul>
           {scopePlaces.map((place) => <li key={place.id}>
             <button type="button" className="text-link" onClick={() => {
@@ -89,7 +90,8 @@ export function MapExplorer({ reference, places, legend, tiles }: {
               setFocusedPlace({ ...place });
             }}>{place.name}</button>
           </li>)}
-        </ul> : <p>{layers.places ? "Aucun lieu fictif dans ce territoire." : "Couche des lieux masquée."}</p>}
+        </ul> : <p>{!demo ? "Authentification requise pour consulter les lieux." :
+          layers.places ? "Aucun lieu fictif dans ce territoire." : "Couche des lieux masquée."}</p>}
       </section>
       <section className="surface map-panel" aria-label="Carte interactive">
         <div className="section-panel map-settings map-layer-settings">

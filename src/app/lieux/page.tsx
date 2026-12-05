@@ -4,7 +4,19 @@ import { PreferredDate } from "@/features/configuration/preference-display";
 
 export const metadata = { title: "Lieux" };
 
-export default function PlacesPage() {
+import { applicationMode } from "@/features/persistence/mode";
+import { requireProfile } from "@/features/auth/server";
+
+export default async function PlacesPage() {
+  if (applicationMode() === "supabase") {
+    const { client } = await requireProfile();
+    const { data, error } = await client.from("places").select("id,name,description").order("name");
+    return <section className="surface section-panel"><h1>Lieux</h1>
+      {error ? <p role="alert">La liste des lieux est indisponible.</p> :
+        data?.length ? <ul className="rows">{data.map(({ id, name, description }) =>
+          <li key={id}><div><strong>{name}</strong><p>{description}</p></div></li>)}</ul> : <p>Aucun lieu disponible.</p>}
+    </section>;
+  }
   return (
     <>
       <header className="page-heading">

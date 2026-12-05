@@ -5,6 +5,7 @@ export const sections = {
   carte: "Paramètres cartographiques",
   "fond-de-carte": "Fournisseur de fond de carte",
   general: "Paramètres généraux de l’application",
+  technique: "État technique",
 } as const;
 
 export type Section = keyof typeof sections;

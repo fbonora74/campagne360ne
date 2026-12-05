@@ -1,7 +1,13 @@
 import Link from "next/link";
+import { applicationMode } from "@/features/persistence/mode";
 import { accounts, places, reports, reportStatusLabels } from "@/features/administration/demo-data";
 
 export default function HomePage() {
+  if (applicationMode() === "supabase") return <section className="hero">
+    <h1>Tableau de bord</h1>
+    <p>Consultez le référentiel public. Les données internes nécessitent une authentification.</p>
+    <Link href="/carte" className="underline">Ouvrir la carte</Link>
+  </section>;
   const unresolvedReports = reports.filter((report) => report.status !== "resolved");
   const totals = [
     { href: "/lieux", label: "Lieux de référence", total: places.length },
